@@ -93,9 +93,30 @@ written to storage before a choice.
 
 ```ts
 // src/consent.ts
-import { createConsentStore } from "@jfrader/observability/consent";
-export const consent = createConsentStore({ storageKey: "civiku-consent" });
+import {
+  createConsentStore,
+  createPosthogConsentReporter,
+} from "@jfrader/observability/consent";
+const posthogKey = import.meta.env.VITE_PUBLIC_POSTHOG_KEY;
+export const consent = createConsentStore({
+  storageKey: "civiku-consent",
+  onDecision: posthogKey
+    ? createPosthogConsentReporter({
+        key: posthogKey,
+        host: import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
+        app: "Civiku",
+      })
+    : undefined,
+});
+```
 
+`createPosthogConsentReporter` sends one `consent_decision` event to the app's
+existing PostHog project with the choice and previous choice. It is a consent
+record, not product analytics: no cookie, no identifier, no person profile and
+no client IP. It is safe to call on reject and lets you chart acceptance and
+rejection rates by app.
+
+```ts
 // src/observability.ts
 import { createGatedAnalytics } from "@jfrader/observability/consent";
 analytics: createGatedAnalytics({

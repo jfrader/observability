@@ -57,6 +57,23 @@ describe("consent store", () => {
     expect(store.allowsAnalytics()).toBe(false);
   });
 
+  it("reports the first decision and later changes, not repeats", () => {
+    const onDecision = vi.fn();
+    const store = createConsentStore({ storage: memoryStorage(), onDecision });
+
+    store.setAnalytics(true);
+    expect(onDecision).toHaveBeenCalledWith({ analytics: true, previous: null });
+
+    store.setAnalytics(true);
+    expect(onDecision).toHaveBeenCalledTimes(1);
+
+    store.setAnalytics(false);
+    expect(onDecision).toHaveBeenLastCalledWith({
+      analytics: false,
+      previous: expect.objectContaining({ analytics: true }),
+    });
+  });
+
   it("notifies subscribers and opens preferences", () => {
     const store = createConsentStore({ storage: memoryStorage() });
     const changes = vi.fn();
