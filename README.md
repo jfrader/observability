@@ -121,8 +121,10 @@ import { CookieBanner, CookieSettingsButton } from "@jfrader/observability/conse
 ```
 
 `CookieBanner` defaults to a compact floating card; pass `variant="bar"` for the
-full-width strip. `theme` sets the surface, ink, line, accent, font, radius and
-shadow so the card matches the app instead of looking like a generic notice:
+full-width strip. It inherits the app font. `theme` sets the surface, ink,
+line, accent, font, radius and shadow; muted text, borders and the switch track
+derive from `ink`, and the accent marks the status dot, link, focus ring and
+active switch. Accept and Reject always share one style:
 
 ```tsx
 <CookieBanner

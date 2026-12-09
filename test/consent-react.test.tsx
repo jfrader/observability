@@ -58,6 +58,41 @@ describe("CookieBanner", () => {
     fireEvent.click(screen.getByRole("button", { name: "Guardar preferencias" }));
     expect(store.allowsAnalytics()).toBe(true);
   });
+
+  it("is a labelled region with equal-weight choices and an on-demand preferences panel", async () => {
+    setup();
+    const region = await screen.findByRole("region", { name: "Analítica opcional" });
+    const accept = screen.getByRole("button", { name: "Aceptar" });
+    const reject = screen.getByRole("button", { name: "Rechazar" });
+    expect(accept.className).toBe(reject.className);
+    expect(accept.getAttribute("style")).toBeNull();
+
+    const preferences = screen.getByRole("button", { name: "Preferencias" });
+    expect(preferences.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("switch")).toBeNull();
+    fireEvent.click(preferences);
+    expect(preferences.getAttribute("aria-expanded")).toBe("true");
+    const panel = document.getElementById(preferences.getAttribute("aria-controls") ?? "");
+    expect(panel && region.contains(panel)).toBe(true);
+  });
+
+  it("maps the theme onto custom properties", async () => {
+    const store = createConsentStore({ storage: memoryStorage(), storageKey: "test-consent-theme" });
+    render(
+      <CookieBanner
+        store={store}
+        appName="Trucoshi"
+        policyUrl="https://example.test/privacy"
+        lang="en"
+        theme={{ background: "#0b0e0c", ink: "#f2efe6", accent: "#67d68b", fontFamily: "serif" }}
+      />,
+    );
+    const region = await screen.findByRole("region", { name: "Optional analytics" });
+    expect(region.style.getPropertyValue("--consent-bg")).toBe("#0b0e0c");
+    expect(region.style.getPropertyValue("--consent-accent")).toBe("#67d68b");
+    expect(region.style.getPropertyValue("--consent-font")).toBe("serif");
+    expect(region.style.getPropertyValue("--consent-line")).toBe("");
+  });
 });
 
 describe("CookieSettingsButton", () => {
