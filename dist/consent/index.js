@@ -1,3 +1,4 @@
+export { createPosthogConsentReporter } from "./posthog.js";
 function defaultStorage() {
     try {
         return globalThis.localStorage ?? null;
@@ -60,8 +61,17 @@ export function createConsentStore(options = {}) {
         get: read,
         allowsAnalytics: () => read()?.analytics === true,
         setAnalytics(allowed) {
+            const previous = read();
             write(JSON.stringify({ analytics: allowed, version, at: new Date().toISOString() }));
             notify();
+            if (previous === null || previous.analytics !== allowed) {
+                try {
+                    options.onDecision?.({ analytics: allowed, previous });
+                }
+                catch {
+                    // A failed record must never block the choice.
+                }
+            }
         },
         clear() {
             write(null);
