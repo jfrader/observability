@@ -120,6 +120,26 @@ import { CookieBanner, CookieSettingsButton } from "@jfrader/observability/conse
 <CookieSettingsButton store={consent}>Cookies</CookieSettingsButton>
 ```
 
+`CookieBanner` defaults to a compact floating card; pass `variant="bar"` for the
+full-width strip. `theme` sets the surface, ink, line, accent, font, radius and
+shadow so the card matches the app instead of looking like a generic notice:
+
+```tsx
+<CookieBanner
+  store={consent}
+  appName="Civiku"
+  policyUrl="https://gurisitos.games/privacy"
+  theme={{
+    background: "#fffaf0",
+    ink: "#33261a",
+    line: "rgba(91, 66, 38, 0.25)",
+    accent: "#b9573a",
+    accentInk: "#fff",
+    fontFamily: "inherit",
+  }}
+/>
+```
+
 `createGatedAnalytics` queues events fired while the provider chunk loads, and
 calls `disable()` + `reset()` when consent is withdrawn. Bump the store
 `version` when the policy or providers change; older decisions are ignored and

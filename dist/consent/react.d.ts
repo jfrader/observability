@@ -12,16 +12,29 @@ export interface CookieBannerLabels {
     save?: string;
     rejectAll?: string;
 }
+export interface CookieBannerTheme {
+    background?: string;
+    ink?: string;
+    line?: string;
+    accent?: string;
+    accentInk?: string;
+    fontFamily?: string;
+    radius?: string;
+    shadow?: string;
+}
 export interface CookieBannerProps {
     store: ConsentStore;
     appName: string;
     policyUrl: string;
     lang?: Lang;
     labels?: CookieBannerLabels;
+    /** `card` floats a compact card; `bar` is the full-width strip. */
+    variant?: "card" | "bar";
+    theme?: CookieBannerTheme;
     className?: string;
     style?: CSSProperties;
 }
-export declare function CookieBanner({ store, appName, policyUrl, lang, labels, className, style, }: CookieBannerProps): import("react").JSX.Element | null;
+export declare function CookieBanner({ store, appName, policyUrl, lang, labels, variant, theme, className, style, }: CookieBannerProps): import("react").JSX.Element | null;
 export interface CookieSettingsButtonProps {
     store: ConsentStore;
     children?: ReactNode;
