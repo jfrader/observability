@@ -147,12 +147,26 @@ export interface CookieBannerLabels {
   rejectAll?: string;
 }
 
+export interface CookieBannerTheme {
+  background?: string;
+  ink?: string;
+  line?: string;
+  accent?: string;
+  accentInk?: string;
+  fontFamily?: string;
+  radius?: string;
+  shadow?: string;
+}
+
 export interface CookieBannerProps {
   store: ConsentStore;
   appName: string;
   policyUrl: string;
   lang?: Lang;
   labels?: CookieBannerLabels;
+  /** `card` floats a compact card; `bar` is the full-width strip. */
+  variant?: "card" | "bar";
+  theme?: CookieBannerTheme;
   className?: string;
   style?: CSSProperties;
 }
@@ -171,6 +185,8 @@ export function CookieBanner({
   policyUrl,
   lang,
   labels,
+  variant = "card",
+  theme,
   className,
   style,
 }: CookieBannerProps) {
@@ -201,22 +217,51 @@ export function CookieBanner({
     ...Object.fromEntries(Object.entries(labels ?? {}).filter(([, value]) => value !== undefined)),
   } as Copy;
 
+  const isCard = variant === "card";
+  const cardStyle: CSSProperties = isCard
+    ? {
+        left: "50%",
+        right: "auto",
+        bottom: 16,
+        width: "calc(100% - 32px)",
+        maxWidth: 560,
+        transform: "translateX(-50%)",
+        border: "1px solid var(--consent-line, #dcd3c5)",
+        borderRadius: "var(--consent-radius, 16px)",
+        boxShadow: "var(--consent-shadow, 0 12px 40px rgba(0, 0, 0, 0.18))",
+        overflow: "hidden",
+      }
+    : {};
+  const themeStyle = {
+    ...(theme?.background ? { "--consent-bg": theme.background } : {}),
+    ...(theme?.ink ? { "--consent-ink": theme.ink } : {}),
+    ...(theme?.line ? { "--consent-line": theme.line } : {}),
+    ...(theme?.accent ? { "--consent-accent": theme.accent } : {}),
+    ...(theme?.accentInk ? { "--consent-accent-ink": theme.accentInk } : {}),
+    ...(theme?.radius ? { "--consent-radius": theme.radius } : {}),
+    ...(theme?.shadow ? { "--consent-shadow": theme.shadow } : {}),
+    ...(theme?.fontFamily ? { fontFamily: theme.fontFamily } : {}),
+  } as CSSProperties;
+  const innerStyle = isCard ? { ...styles.inner, padding: "13px 15px", gap: 10 } : styles.inner;
+  const textStyle = isCard ? { ...styles.text, flex: "1 1 260px" } : styles.text;
+  const actionsStyle = isCard ? { ...styles.actions, flex: "0 0 auto" } : styles.actions;
+
   return (
     <div
       className={className}
-      style={{ ...styles.banner, ...style }}
+      style={{ ...styles.banner, ...cardStyle, ...themeStyle, ...style }}
       role="region"
       aria-label={text.policy}
     >
-      <div style={styles.inner}>
-        <p style={styles.text}>
+      <div style={innerStyle}>
+        <p style={textStyle}>
           {text.message(appName)}{" "}
           <a style={styles.link} href={policyUrl}>
             {text.policy}
           </a>
           .
         </p>
-        <div style={styles.actions}>
+        <div style={actionsStyle}>
           <button
             type="button"
             style={styles.primary}
