@@ -45,6 +45,10 @@ export interface AnalyticsProvider {
     identify(userId: string, traits?: Record<string, unknown>): void;
     /** Forget the current user (logout). */
     reset?(): void;
+    /** Re-enable capture after a consent withdrawal. Optional for providers without a gate. */
+    enable?(): void;
+    /** Stop capture and clear identifiers when consent is withdrawn. */
+    disable?(): void;
     /** Page view. Adapters may fall back to tracking a "page" event. */
     page?(name?: string, properties?: Record<string, unknown>): void;
     /** Best-effort delivery of queued events. */

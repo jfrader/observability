@@ -78,6 +78,18 @@ Use `useTrack()` or the shared facade in features. Do not import provider SDKs
 at call sites. Lazy provider loading is acceptable when boot performance needs
 it, but expose a stable noop-backed facade while provider chunks load.
 
+## Consent and cookies
+
+Non-essential analytics belongs behind an explicit choice. Use
+`@jfrader/observability/consent` (`createConsentStore`,
+`createGatedAnalytics`) and `@jfrader/observability/consent/react`
+(`CookieBanner`, `CookieSettingsButton`). Do not import or initialize the
+PostHog SDK until the store allows analytics; `createGatedAnalytics` loads it
+lazily and disables it on withdrawal. Keep session recording off. Add the
+banner at the root and a permanent Cookies control in the footer. Bump the
+consent store version when the policy or providers change; older choices are
+ignored and the banner asks again.
+
 ## Node setup
 
 Install only the peers in use, such as `@sentry/node` and `posthog-node`.

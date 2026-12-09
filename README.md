@@ -85,6 +85,47 @@ New-deploy detection lives in `@jfrader/pwa-updater`. The deprecated re-export
 from observability was removed in 0.4.0 — import `useVersionReload` and
 `isDynamicImportError` from `@jfrader/pwa-updater` instead.
 
+## Consent and cookies
+
+Analytics is off until the user accepts. The consent entry keeps the decision
+and the provider load separate, so PostHog is never imported, initialized or
+written to storage before a choice.
+
+```ts
+// src/consent.ts
+import { createConsentStore } from "@jfrader/observability/consent";
+export const consent = createConsentStore({ storageKey: "civiku-consent" });
+
+// src/observability.ts
+import { createGatedAnalytics } from "@jfrader/observability/consent";
+analytics: createGatedAnalytics({
+  consent,
+  load: async () => {
+    const { createPosthogBrowserAnalytics } = await import(
+      "@jfrader/observability/providers/posthog-browser"
+    );
+    return createPosthogBrowserAnalytics({
+      key,
+      host,
+      options: { disable_session_recording: true },
+    });
+  },
+}),
+```
+
+```tsx
+// root, next to the app tree
+import { CookieBanner, CookieSettingsButton } from "@jfrader/observability/consent/react";
+<CookieBanner store={consent} appName="Civiku" policyUrl="https://gurisitos.games/privacy" />
+<CookieSettingsButton store={consent}>Cookies</CookieSettingsButton>
+```
+
+`createGatedAnalytics` queues events fired while the provider chunk loads, and
+calls `disable()` + `reset()` when consent is withdrawn. Bump the store
+`version` when the policy or providers change; older decisions are ignored and
+the user is asked again. Keep session recording disabled unless the policy and
+preferences panel explicitly cover it.
+
 ## Node (server) quick start
 
 ```ts
@@ -123,6 +164,8 @@ app.setErrorHandler((error, request, reply) => {
 | `@jfrader/observability` | types, facade, noop, redaction utils, env readers | — |
 | `@jfrader/observability/browser` | facade + React (`ObservabilityProvider`, `useTrack`, `ObservabilityErrorBoundary`) | `react` (optional) |
 | `@jfrader/observability/node` | facade + `captureRequestError` | — |
+| `@jfrader/observability/consent` | consent store + gated analytics | — |
+| `@jfrader/observability/consent/react` | `CookieBanner`, `CookieSettingsButton` | `react` (optional) |
 | `@jfrader/observability/providers/sentry-browser` | `createSentryBrowserErrorReporter` | `@sentry/react` |
 | `@jfrader/observability/providers/sentry-node` | `createSentryNodeErrorReporter` | `@sentry/node` |
 | `@jfrader/observability/providers/posthog-browser` | `createPosthogBrowserAnalytics` | `posthog-js` |
