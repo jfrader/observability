@@ -54,6 +54,13 @@ export function createPosthogBrowserAnalytics(config) {
         reset() {
             posthog.reset();
         },
+        enable() {
+            posthog.opt_in_capturing();
+        },
+        disable() {
+            posthog.opt_out_capturing();
+            posthog.reset();
+        },
         page(name, properties) {
             posthog.capture("$pageview", { name, ...properties });
         },

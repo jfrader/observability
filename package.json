@@ -1,6 +1,6 @@
 {
   "name": "@jfrader/observability",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "packageManager": "npm@11.18.0",
   "description": "Strategy-based observability for small apps: error tracking (Sentry, pluggable) and analytics (PostHog, Plausible/Umami-style beacon, pluggable) behind one tiny API. Zero runtime dependencies.",
   "type": "module",
@@ -47,6 +47,16 @@
       "types": "./dist/node/index.d.ts",
       "import": "./dist/node/index.js",
       "default": "./dist/node/index.js"
+    },
+    "./consent": {
+      "types": "./dist/consent/index.d.ts",
+      "import": "./dist/consent/index.js",
+      "default": "./dist/consent/index.js"
+    },
+    "./consent/react": {
+      "types": "./dist/consent/react.d.ts",
+      "import": "./dist/consent/react.js",
+      "default": "./dist/consent/react.js"
     },
     "./providers/sentry-browser": {
       "types": "./dist/providers/sentry-browser.d.ts",
